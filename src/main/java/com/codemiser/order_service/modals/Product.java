@@ -20,7 +20,6 @@ public class Product {
 
     String description;
 
-    @Column(precision = 10, scale = 2)
     BigDecimal price;
 
     String imageName;
@@ -29,23 +28,18 @@ public class Product {
 
     String imageType;
 
-    @PrePersist
     private void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
     }
 
-    @PreUpdate
     private void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
 
-    @Column(nullable = false)
     LocalDateTime createdAt;
 
-    @Column(nullable = false)
     LocalDateTime updatedAt;
 
-    @Column(nullable = false)
     private Integer stockAvailable;
 }
