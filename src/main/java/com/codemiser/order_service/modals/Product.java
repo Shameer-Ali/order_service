@@ -13,10 +13,7 @@ import java.time.LocalDateTime;
 @Getter
 @ToString
 @Component
-@Entity
 public class Product {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     Integer productId;
 
     String name;
@@ -28,8 +25,6 @@ public class Product {
 
     String imageName;
 
-    @Lob
-    @Column(name = "image", nullable = false)
     private byte[] image;
 
     String imageType;
