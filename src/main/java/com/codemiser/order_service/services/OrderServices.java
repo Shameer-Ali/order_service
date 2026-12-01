@@ -75,7 +75,7 @@ public class OrderServices {
         try {
             return orderRepo.save(orderData);
         } catch (RuntimeException e){
-            restClient.post().uri("/fallbackUpdateProductStock").body(data).retrieve().toBodilessEntity();
+            restClient.post().uri("/releaseReservedStock").body(data).retrieve().toBodilessEntity();
             throw e;
         }
     }
