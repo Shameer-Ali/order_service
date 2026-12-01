@@ -37,7 +37,7 @@ public class OrderServices {
     }
 
 
-    public Order addOrder(OrderRequest order) {
+    public void addOrder(OrderRequest order) {
         HashMap<Integer, Integer> itemsIds = new HashMap<>();
         Order orderData = new Order();
         orderData.setCustomerEmail(order.customerEmail());
@@ -71,7 +71,12 @@ public class OrderServices {
 //        productRepo.saveAll(products);
         orderData.setTotalAmount(totalValue);
         orderData.setOrderItems(items);
-        return orderRepo.save(orderData);
+
+        try {
+            orderRepo.save(orderData);
+        } catch (Exception e){
+            restClient.post().uri("/fallbackUpdateProductStock").body(data).retrieve().toBodilessEntity();
+        }
     }
 
     public ResponseEntity<Order> getOrderByOrderNumber(String orderNumber) {
