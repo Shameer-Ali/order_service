@@ -10,6 +10,7 @@ import com.codemiser.order_service.repositories.OrderRepo;
 
 import com.codemiser.order_service.utils.Constant;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,11 +26,15 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service
 public class OrderServices {
 
+    private final RestClient restClient;
     @Autowired
     OrderRepo orderRepo;
 
-    public final RestClient restClient = RestClient.builder().baseUrl("http://product-service/api").build();
+//    public final RestClient restClient = RestClient.builder().baseUrl("http://product-service/api").build();
 
+    OrderServices(@LoadBalanced RestClient.Builder builder){
+        this.restClient = builder.baseUrl("http://product-service").build();
+    }
 
     private String generateOrderNumber() {
         int number = ThreadLocalRandom.current().nextInt(Constant.MIN, Constant.MAX + 1);
@@ -55,7 +60,7 @@ public class OrderServices {
             items.add(item);
             itemsIds.put(item.getProductId(), item.getCount());
         }
-        List<Product> products = restClient.post().uri("/productsByIds").body(itemsIds.keySet()).retrieve().body(new ParameterizedTypeReference<List<Product>>(){});
+        List<Product> products = this.restClient.post().uri("/productsByIds").body(itemsIds.keySet()).retrieve().body(new ParameterizedTypeReference<List<Product>>(){});
 
         BigDecimal totalValue = BigDecimal.valueOf(0);
         for (Product product : products) {
@@ -67,7 +72,7 @@ public class OrderServices {
         }
         List<UpdateProductCountReq> data = products.stream().map(p->new UpdateProductCountReq(p.getProductId(), itemsIds.get(p.getProductId()))).toList();
 //        restClient.post().uri("api/products").body(products).retrieve().body(new ParameterizedTypeReference<Object>() {});
-        restClient.post().uri("/updateProductStock").body(data).retrieve().toBodilessEntity();
+        this.restClient.post().uri("/updateProductStock").body(data).retrieve().toBodilessEntity();
 //        productRepo.saveAll(products);
         orderData.setTotalAmount(totalValue);
         orderData.setOrderItems(items);
@@ -75,7 +80,7 @@ public class OrderServices {
         try {
             return orderRepo.save(orderData);
         } catch (RuntimeException e){
-            restClient.post().uri("/releaseReservedStock").body(data).retrieve().toBodilessEntity();
+            this.restClient.post().uri("/releaseReservedStock").body(data).retrieve().toBodilessEntity();
             throw e;
         }
     }
