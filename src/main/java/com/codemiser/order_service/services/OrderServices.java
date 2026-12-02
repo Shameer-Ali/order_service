@@ -28,7 +28,7 @@ public class OrderServices {
     @Autowired
     OrderRepo orderRepo;
 
-    public final RestClient restClient = RestClient.builder().baseUrl("http://localhost:8081/api").build();
+    public final RestClient restClient = RestClient.builder().baseUrl("http://product-service/api").build();
 
 
     private String generateOrderNumber() {
